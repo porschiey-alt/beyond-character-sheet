@@ -245,6 +245,7 @@ export function createBetterCharacterSheet(): any {
       for (const fi of featItems) {
         const uses = fi.system?.uses;
         if (uses && uses.max === undefined && uses.recovery?.length > 0) {
+          // Try source formula first
           const sourceFormula = (fi as any)._source?.system?.uses?.max;
           if (sourceFormula && typeof sourceFormula === "string") {
             try {
@@ -255,8 +256,21 @@ export function createBetterCharacterSheet(): any {
                 uses.max = resolved;
                 if (!uses.value && !uses.spent) uses.value = resolved;
               }
-            } catch {
-              // Formula couldn't be resolved — leave as-is
+            } catch { /* Formula couldn't be resolved */ }
+          }
+          // Fallback: look up the class scale value matching the item identifier
+          if (uses.max === undefined) {
+            const identifier = fi.system?.identifier;
+            if (identifier) {
+              const rollData = fi.getRollData?.() ?? actor.getRollData?.() ?? {};
+              for (const cls of Object.keys(rollData.scale || {})) {
+                const scaleVal = rollData.scale[cls]?.[identifier]?.value;
+                if (Number.isFinite(scaleVal) && scaleVal > 0) {
+                  uses.max = scaleVal;
+                  if (!uses.value && !uses.spent) uses.value = scaleVal;
+                  break;
+                }
+              }
             }
           }
         }
