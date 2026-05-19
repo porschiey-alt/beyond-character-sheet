@@ -98,15 +98,15 @@ describe("buildSpellSlots", () => {
     expect(slots[0].max).toBe(4);
   });
 
-  it("creates correct pip arrays — unused pips are marked used", () => {
+  it("creates correct pip arrays — spent slots ticked left-to-right", () => {
     const spells = { spell1: { value: 2, max: 4 } };
     const slots = buildSpellSlots(spells);
-    // value=2 means 2 remaining. pips with index >= value are "used"
+    // value=2 means 2 remaining, 2 spent. Spent slots are on the left.
     expect(slots[0].pips).toEqual([
-      { used: false }, // pip 0 < 2
-      { used: false }, // pip 1 < 2
-      { used: true },  // pip 2 >= 2
-      { used: true },  // pip 3 >= 2
+      { used: true },  // pip 0 < 2 spent
+      { used: true },  // pip 1 < 2 spent
+      { used: false },  // pip 2 >= 2 spent (available)
+      { used: false },  // pip 3 >= 2 spent (available)
     ]);
   });
 

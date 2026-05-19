@@ -240,6 +240,17 @@ export function createBetterCharacterSheet(): any {
 
       // Build action features
       const featItems = actor.items.filter((i: any) => i.type === "feat");
+      // Debug: log items that have uses data so we can diagnose missing pips
+      for (const fi of featItems) {
+        if (fi.system.uses && (fi.system.uses.max || fi.system.uses.value || fi.system.uses.spent)) {
+          const maxRaw = fi.system.uses.max;
+          const maxNum = Number(maxRaw);
+          if (!Number.isFinite(maxNum) || maxNum <= 0) {
+            console.warn(`better-character-sheet | "${fi.name}" uses.max is not a resolved number:`,
+              { max: maxRaw, value: fi.system.uses.value, spent: fi.system.uses.spent, uses: fi.system.uses });
+          }
+        }
+      }
       const actionFeatures = buildActionFeatures(featItems);
 
       // Categorize spells by activation type for the action tab sections
@@ -922,6 +933,7 @@ export function createBetterCharacterSheet(): any {
             const currentSlots =
               actor.system.spells?.[slotKey];
             if (!currentSlots) return;
+            // used = spent; click used to recover, click available to spend
             const isUsed = el.classList.contains("used");
             const newVal = isUsed
               ? Math.min(
