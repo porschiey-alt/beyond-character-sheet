@@ -326,9 +326,14 @@
       <div class="bcs-condition-list">
         {{#each conditionTypes}}
         <div class="bcs-condition-row" data-condition-id="{{this.id}}">
-          <img class="bcs-condition-icon" src="{{this.icon}}" alt="{{this.label}}" />
-          <span class="bcs-condition-label">{{this.label}}</span>
-          <div class="bcs-condition-toggle {{#if this.active}}active{{/if}}">
+          <div class="bcs-condition-info" data-condition-id="{{this.id}}" data-condition-ref="{{this.reference}}" data-condition-label="{{this.label}}">
+            <img class="bcs-condition-icon" src="{{this.icon}}" alt="{{this.label}}" />
+            <span class="bcs-condition-label">{{this.label}}</span>
+          </div>
+          <button type="button" class="bcs-condition-chat-btn" data-condition-id="{{this.id}}" data-condition-label="{{this.label}}" title="Post to chat">
+            <i class="fas fa-comment"></i>
+          </button>
+          <div class="bcs-condition-toggle {{#if this.active}}active{{/if}}" data-condition-id="{{this.id}}">
             <div class="bcs-condition-toggle-track">
               <div class="bcs-condition-toggle-thumb"></div>
             </div>

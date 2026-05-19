@@ -81,6 +81,8 @@ export function createBetterCharacterSheet(): any {
     _bcsManagePanelOpen = false;
     _bcsLearnPanelOpen = false;
     _bcsManageScrollTop = 0;
+    // Persist conditions panel state across re-renders
+    _bcsConditionsPanelOpen = false;
     /**
      * Adjust an item's pending uses count in the given direction.
      * Returns the new state, or null if the item/uses are invalid.
@@ -91,8 +93,17 @@ export function createBetterCharacterSheet(): any {
     ): { newSpent: number; usesMax: number } | null {
       const item = this.document.items.get(itemId);
       if (!item) return null;
-      const usesMax = Number(item.system.uses?.max) || 0;
-      if (!usesMax) return null;
+      let usesMax = Number(item.system.uses?.max);
+      // Fallback: if max is a formula string, infer from value + spent
+      if (!Number.isFinite(usesMax) || usesMax <= 0) {
+        const val = Number(item.system.uses?.value) || 0;
+        const sp = Number(item.system.uses?.spent) || 0;
+        if (val > 0 || sp > 0) {
+          usesMax = val + sp;
+        } else {
+          return null;
+        }
+      }
 
       const currentSpent = this._pendingUsesChanges.has(itemId)
         ? this._pendingUsesChanges.get(itemId)!
@@ -112,13 +123,15 @@ export function createBetterCharacterSheet(): any {
     _pendingAddDocs: any[] = [];
     _pendingAddIds = new Set<string>();
 
-    // Save scroll position before DOM is replaced
+    // Save scroll position and panel states before DOM is replaced
     override async _preRender(context: any, options: any) {
       await super._preRender(context, options);
       const tabContent = this.element?.querySelector(".bcs-tab-content") as HTMLElement;
       if (tabContent) this._bcsScrollTop = tabContent.scrollTop;
       const manageBody = this.element?.querySelector(".bcs-manage-body") as HTMLElement;
       if (manageBody) this._bcsManageScrollTop = manageBody.scrollTop;
+      const conditionsPanel = this.element?.querySelector(".bcs-conditions-panel") as HTMLElement;
+      if (conditionsPanel) this._bcsConditionsPanelOpen = conditionsPanel.dataset.panel === "open";
     }
     override async _prepareContext(options: any) {
       const context = await super._prepareContext(options);
@@ -288,6 +301,7 @@ export function createBetterCharacterSheet(): any {
       const conditionTypes = buildConditionTypes(
         actor.effects ? [...actor.effects] : [],
         CONFIG.statusEffects || [],
+        CONFIG.DND5E?.conditionTypes || {},
       );
       const exhaustionLevel = system.attributes?.exhaustion || 0;
       const hasDefenses = resistances.length > 0 || immunities.length > 0 ||
@@ -1255,8 +1269,9 @@ export function createBetterCharacterSheet(): any {
             const allPipContainers = this.element.querySelectorAll(`[data-item-id="${itemId}"]`);
             allPipContainers.forEach((container: Element) => {
               const pips = container.querySelectorAll(".bcs-feat-pip");
+              const remaining = result.usesMax - result.newSpent;
               pips.forEach((pip: Element, idx: number) => {
-                if (idx >= result.newSpent) {
+                if (idx < remaining) {
                   pip.classList.add("filled");
                 } else {
                   pip.classList.remove("filled");
@@ -1643,23 +1658,98 @@ export function createBetterCharacterSheet(): any {
       const conditionsPanel = this.element.querySelector(".bcs-conditions-panel") as HTMLElement;
       const conditionsClose = this.element.querySelector(".bcs-conditions-close");
 
+      // Restore panel state after re-render
+      if (conditionsPanel && this._bcsConditionsPanelOpen) {
+        conditionsPanel.dataset.panel = "open";
+      }
+
       this.element.querySelectorAll('[data-action="open-conditions"]').forEach((el: Element) => {
         el.addEventListener("click", () => {
-          if (conditionsPanel) conditionsPanel.dataset.panel = "open";
+          if (conditionsPanel) {
+            conditionsPanel.dataset.panel = "open";
+            this._bcsConditionsPanelOpen = true;
+          }
         });
       });
 
       conditionsClose?.addEventListener("click", () => {
-        if (conditionsPanel) conditionsPanel.dataset.panel = "closed";
+        if (conditionsPanel) {
+          conditionsPanel.dataset.panel = "closed";
+          this._bcsConditionsPanelOpen = false;
+        }
       });
 
-      // Condition toggles
-      this.element.querySelectorAll(".bcs-condition-row").forEach((row: Element) => {
-        row.addEventListener("click", async (e: Event) => {
+      // Condition info — click name/icon to open reference journal page
+      this.element.querySelectorAll(".bcs-condition-info").forEach((el: Element) => {
+        el.addEventListener("click", async (e: Event) => {
           e.preventDefault();
-          const conditionId = (row as HTMLElement).dataset.conditionId;
+          e.stopPropagation();
+          const reference = (el as HTMLElement).dataset.conditionRef;
+          if (reference) {
+            try {
+              const doc = await (globalThis as any).fromUuid(reference);
+              const sheetTarget = doc?.parent ?? doc;
+              sheetTarget?.sheet?.render(true);
+            } catch {
+              // Fallback: no reference available
+            }
+          }
+        });
+      });
+
+      // Post condition to chat
+      this.element.querySelectorAll(".bcs-condition-chat-btn").forEach((btn: Element) => {
+        btn.addEventListener("click", async (e: Event) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const label = (btn as HTMLElement).dataset.conditionLabel;
+          if (!label) return;
+          const reference = (btn.closest(".bcs-condition-row") as HTMLElement)
+            ?.querySelector(".bcs-condition-info")
+            ?.getAttribute("data-condition-ref");
+          let content = `<strong>${escapeHtml(label)}</strong>`;
+          // Try to fetch the condition description from the journal
+          if (reference) {
+            try {
+              const doc = await (globalThis as any).fromUuid(reference);
+              const page = doc?.text?.content || doc?.content || "";
+              if (page) content += `<br>${page}`;
+            } catch {
+              // Fallback: just post the name
+            }
+          }
+          (globalThis as any).ChatMessage?.create({
+            content,
+            speaker: (globalThis as any).ChatMessage?.getSpeaker({ actor }),
+          });
+        });
+      });
+
+      // Condition toggles — only on the toggle switch element
+      this.element.querySelectorAll(".bcs-condition-toggle").forEach((toggle: Element) => {
+        toggle.addEventListener("click", async (e: Event) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const conditionId = (toggle as HTMLElement).dataset.conditionId;
           if (!conditionId) return;
-          // Use the token's toggleStatusEffect or actor's toggleStatusEffect
+
+          // Optimistically update the toggle UI
+          toggle.classList.toggle("active");
+
+          // Special handling for concentration: delete existing effects directly
+          if (conditionId === "concentrating") {
+            const concEffects = actor.effects?.filter(
+              (eff: any) => eff.statuses?.has("concentrating")
+            ) || [];
+            if (concEffects.length > 0) {
+              for (const eff of concEffects) {
+                await eff.delete();
+              }
+              return;
+            }
+          }
+
+          // Standard toggle via token or actor
           const token = actor.getActiveTokens()?.[0];
           if (token) {
             await token.toggleStatusEffect(conditionId);

@@ -1750,8 +1750,8 @@ $radius-sm: 4px;
     color: transparent;
     background: transparent;
 
-    // filled = available (unchecked), not filled = used up (checked)
-    &:not(.filled) {
+    // filled = available use remaining (checked), not filled = spent (empty)
+    &.filled {
       color: var(--bcs-accent);
       background: color-mix(in srgb, var(--bcs-accent) 15%, transparent);
 
@@ -2560,10 +2560,18 @@ $radius-sm: 4px;
     gap: 8px;
     padding: 6px 8px;
     border-radius: $radius-sm;
-    cursor: pointer;
     transition: background 0.15s;
 
     &:hover { background: rgba(255, 255, 255, 0.04); }
+  }
+
+  .bcs-condition-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    cursor: pointer;
+    min-width: 0;
   }
 
   .bcs-condition-icon {
@@ -2577,12 +2585,34 @@ $radius-sm: 4px;
     font-size: 0.82rem;
     color: $text-secondary;
     font-weight: 500;
+    min-width: 0;
+  }
+
+  .bcs-condition-chat-btn {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    color: $text-muted;
+    font-size: 0.75rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: $radius-sm;
+    opacity: 0;
+    transition: opacity 0.15s, color 0.15s, background 0.15s;
+
+    .bcs-condition-row:hover & { opacity: 1; }
+    &:hover { color: var(--bcs-accent); background: rgba(255, 255, 255, 0.06); }
   }
 
   .bcs-condition-toggle {
     width: 36px;
     height: 20px;
     flex-shrink: 0;
+    cursor: pointer;
   }
 
   .bcs-condition-toggle-track {

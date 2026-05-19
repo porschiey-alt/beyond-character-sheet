@@ -52,4 +52,20 @@ describe("buildConditionTypes", () => {
     const result = buildConditionTypes(effects, statusEffects);
     expect(result.find((c) => c.id === "prone")!.active).toBe(true);
   });
+
+  it("includes reference from conditionTypes config", () => {
+    const conditionTypes = {
+      blinded: { reference: "Compendium.dnd5e.rules.JournalEntry.abc123" },
+      poisoned: { reference: "Compendium.dnd5e.rules.JournalEntry.def456" },
+    };
+    const result = buildConditionTypes([], statusEffects, conditionTypes);
+    expect(result.find((c) => c.id === "blinded")!.reference).toBe("Compendium.dnd5e.rules.JournalEntry.abc123");
+    expect(result.find((c) => c.id === "poisoned")!.reference).toBe("Compendium.dnd5e.rules.JournalEntry.def456");
+    expect(result.find((c) => c.id === "prone")!.reference).toBe("");
+  });
+
+  it("defaults reference to empty string when no conditionTypes provided", () => {
+    const result = buildConditionTypes([], statusEffects);
+    expect(result.find((c) => c.id === "blinded")!.reference).toBe("");
+  });
 });

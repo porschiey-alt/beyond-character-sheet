@@ -23,7 +23,27 @@ describe("buildActionFeatures", () => {
     expect(result[0].name).toBe("Second Wind");
     expect(result[0].activationType).toBe("bonus");
     expect(result[0].uses).toEqual({ value: 1, max: 1, spent: 0, per: "sr", remaining: 1 });
+    // filled = available use remaining (DnDB style: checkmark on left, empty on right)
     expect(result[0].pips).toEqual([{ filled: true }]);
+  });
+
+  it("renders pips with filled for remaining uses (left-to-right)", () => {
+    const feats = [{
+      id: "f1", name: "Action Surge", img: "", type: "feat",
+      system: {
+        activation: { type: "action" },
+        uses: { value: 2, max: 3, spent: 1, recovery: [{ type: "sr" }] },
+        description: { value: "" },
+        activities: new Map(),
+      },
+    }];
+    const result = buildActionFeatures(feats);
+    // max=3, spent=1: 2 remaining → [filled, filled, empty]
+    expect(result[0].pips).toEqual([
+      { filled: true },
+      { filled: true },
+      { filled: false },
+    ]);
   });
 
   it("uses numeric display when max > 7", () => {
@@ -87,6 +107,23 @@ describe("buildActionFeatures", () => {
     const result = buildActionFeatures(feats);
     expect(result).toHaveLength(1);
     expect(result[0].activationType).toBe("other");
+  });
+
+  it("handles formula-based uses max by inferring from value + spent", () => {
+    const feats = [{
+      id: "f1", name: "Channel Divinity", img: "", type: "feat",
+      system: {
+        activation: { type: "action" },
+        uses: { value: 1, max: "@scale.cleric.channel-divinity", spent: 0, recovery: [{ type: "sr" }] },
+        description: { value: "" },
+        activities: new Map(),
+      },
+    }];
+    const result = buildActionFeatures(feats);
+    expect(result).toHaveLength(1);
+    expect(result[0].uses).not.toBeNull();
+    expect(result[0].uses!.max).toBe(1);
+    expect(result[0].pips).toEqual([{ filled: true }]);
   });
 
   it("excludes feat with 'other' activation and no uses", () => {
@@ -154,8 +191,29 @@ describe("buildFeatureItem", () => {
     expect(result.name).toBe("Action Surge");
     expect(result.source).toBe("Fighter 2");
     expect(result.uses).toEqual({ value: 1, max: 1, spent: 0, per: "sr", remaining: 1 });
+    // filled = available (DnDB style)
     expect(result.pips).toEqual([{ filled: true }]);
     expect(result.useNumericDisplay).toBe(false);
+  });
+
+  it("renders feature pips with remaining uses filled from the left", () => {
+    const item = {
+      id: "f1", name: "Superiority Dice", img: "",
+      system: {
+        uses: { value: 3, max: 4, spent: 1, recovery: [{ type: "sr" }] },
+        description: { value: "" },
+        requirements: "",
+        activities: new Map(),
+      },
+    };
+    const result = buildFeatureItem(item);
+    // max=4, spent=1: 3 remaining → [filled, filled, filled, empty]
+    expect(result.pips).toEqual([
+      { filled: true },
+      { filled: true },
+      { filled: true },
+      { filled: false },
+    ]);
   });
 
   it("returns null uses for items without limited uses", () => {

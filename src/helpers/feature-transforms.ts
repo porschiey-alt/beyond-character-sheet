@@ -58,13 +58,26 @@ export interface FeatureGroupVM {
 // ── Shared helpers for uses/pips/description truncation ─────────────
 
 function buildUsesVM(system: any): ActionFeatureUsesVM | null {
-  if (!system.uses?.max) return null;
+  if (!system.uses) return null;
+  let max = Number(system.uses.max);
+  // Fallback: if max is a formula string (e.g. "@scale.cleric.channel-divinity"),
+  // infer from value + spent
+  if (!Number.isFinite(max) || max <= 0) {
+    const val = Number(system.uses.value) || 0;
+    const sp = Number(system.uses.spent) || 0;
+    if (val > 0 || sp > 0) {
+      max = val + sp;
+    } else {
+      return null;
+    }
+  }
+  const spent = Number(system.uses.spent) || 0;
   return {
     value: system.uses.value ?? 0,
-    max: system.uses.max,
-    spent: Number(system.uses.spent) || 0,
+    max,
+    spent,
     per: system.uses.recovery?.[0]?.type || "",
-    remaining: system.uses.max - (Number(system.uses.spent) || 0),
+    remaining: max - spent,
   };
 }
 
@@ -96,8 +109,9 @@ export function buildActionFeatures(featItems: any[]): ActionFeatureVM[] {
     const useNumericDisplay = uses ? uses.max > 7 : false;
     const pips: { filled: boolean }[] = [];
     if (uses && !useNumericDisplay) {
+      const remaining = uses.max - uses.spent;
       for (let p = 0; p < uses.max; p++) {
-        pips.push({ filled: p >= uses.spent });
+        pips.push({ filled: p < remaining });
       }
     }
 
@@ -208,8 +222,9 @@ export function buildFeatureItem(i: any): FeatureItemVM {
   const useNumericDisplay = uses ? uses.max > 7 : false;
   const pips: { filled: boolean }[] = [];
   if (uses && !useNumericDisplay) {
+    const remaining = uses.max - uses.spent;
     for (let p = 0; p < uses.max; p++) {
-      pips.push({ filled: p >= uses.spent });
+      pips.push({ filled: p < remaining });
     }
   }
   const { fullDesc, textOnly, truncated } = truncateHtml(i.system.description?.value, 80);
