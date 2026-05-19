@@ -97,15 +97,19 @@ export function buildSpellSlots(systemSpells: Record<string, any>): SpellSlotVM[
   for (let i = 1; i <= 9; i++) {
     const slot = systemSpells?.[`spell${i}`];
     if (slot) {
+      const max = slot.max || 0;
+      const value = slot.value ?? 0;
+      const spent = max - value;
       const pips = [];
-      for (let p = 0; p < (slot.max || 0); p++) {
-        pips.push({ used: p >= (slot.value || 0) });
+      for (let p = 0; p < max; p++) {
+        // used slots fill left-to-right
+        pips.push({ used: p < spent });
       }
       slots.push({
         level: i,
         label: LEVEL_LABELS[i] || `Level ${i}`,
-        value: slot.value ?? 0,
-        max: slot.max ?? 0,
+        value,
+        max,
         pips,
       });
     }
