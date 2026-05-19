@@ -23,11 +23,11 @@ describe("buildActionFeatures", () => {
     expect(result[0].name).toBe("Second Wind");
     expect(result[0].activationType).toBe("bonus");
     expect(result[0].uses).toEqual({ value: 1, max: 1, spent: 0, per: "sr", remaining: 1 });
-    // filled = available use remaining (DnDB style: checkmark on left, empty on right)
-    expect(result[0].pips).toEqual([{ filled: true }]);
+    // filled = spent/ticked off; 0 spent → all empty
+    expect(result[0].pips).toEqual([{ filled: false }]);
   });
 
-  it("renders pips with filled for remaining uses (left-to-right)", () => {
+  it("renders pips with spent ticked left-to-right", () => {
     const feats = [{
       id: "f1", name: "Action Surge", img: "", type: "feat",
       system: {
@@ -38,10 +38,10 @@ describe("buildActionFeatures", () => {
       },
     }];
     const result = buildActionFeatures(feats);
-    // max=3, spent=1: 2 remaining → [filled, filled, empty]
+    // max=3, spent=1: leftmost ticked, rest empty
     expect(result[0].pips).toEqual([
       { filled: true },
-      { filled: true },
+      { filled: false },
       { filled: false },
     ]);
   });
@@ -123,7 +123,8 @@ describe("buildActionFeatures", () => {
     expect(result).toHaveLength(1);
     expect(result[0].uses).not.toBeNull();
     expect(result[0].uses!.max).toBe(1);
-    expect(result[0].pips).toEqual([{ filled: true }]);
+    // 0 spent → pip is empty (not ticked)
+    expect(result[0].pips).toEqual([{ filled: false }]);
   });
 
   it("excludes feat with 'other' activation and no uses", () => {
@@ -191,12 +192,12 @@ describe("buildFeatureItem", () => {
     expect(result.name).toBe("Action Surge");
     expect(result.source).toBe("Fighter 2");
     expect(result.uses).toEqual({ value: 1, max: 1, spent: 0, per: "sr", remaining: 1 });
-    // filled = available (DnDB style)
-    expect(result.pips).toEqual([{ filled: true }]);
+    // filled = spent; 0 spent → empty
+    expect(result.pips).toEqual([{ filled: false }]);
     expect(result.useNumericDisplay).toBe(false);
   });
 
-  it("renders feature pips with remaining uses filled from the left", () => {
+  it("renders feature pips with spent uses ticked from the left", () => {
     const item = {
       id: "f1", name: "Superiority Dice", img: "",
       system: {
@@ -207,11 +208,11 @@ describe("buildFeatureItem", () => {
       },
     };
     const result = buildFeatureItem(item);
-    // max=4, spent=1: 3 remaining → [filled, filled, filled, empty]
+    // max=4, spent=1: leftmost ticked, rest empty
     expect(result.pips).toEqual([
       { filled: true },
-      { filled: true },
-      { filled: true },
+      { filled: false },
+      { filled: false },
       { filled: false },
     ]);
   });

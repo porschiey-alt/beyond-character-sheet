@@ -1750,7 +1750,7 @@ $radius-sm: 4px;
     color: transparent;
     background: transparent;
 
-    // filled = available use remaining (checked), not filled = spent (empty)
+    // filled = spent/ticked off (checked), not filled = available (empty)
     &.filled {
       color: var(--bcs-accent);
       background: color-mix(in srgb, var(--bcs-accent) 15%, transparent);

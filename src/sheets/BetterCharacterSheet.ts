@@ -1261,17 +1261,17 @@ export function createBetterCharacterSheet(): any {
             const itemId = (el.closest("[data-item-id]") as HTMLElement)?.dataset.itemId;
             if (!itemId) return;
 
+            // filled = spent (ticked off), not-filled = available
             const isFilled = el.classList.contains("filled");
-            const result = this._adjustItemUses(itemId, isFilled ? "increment" : "decrement");
+            const result = this._adjustItemUses(itemId, isFilled ? "decrement" : "increment");
             if (!result) return;
 
             // Update all pips for this item in-place
             const allPipContainers = this.element.querySelectorAll(`[data-item-id="${itemId}"]`);
             allPipContainers.forEach((container: Element) => {
               const pips = container.querySelectorAll(".bcs-feat-pip");
-              const remaining = result.usesMax - result.newSpent;
               pips.forEach((pip: Element, idx: number) => {
-                if (idx < remaining) {
+                if (idx < result.newSpent) {
                   pip.classList.add("filled");
                 } else {
                   pip.classList.remove("filled");
@@ -1736,25 +1736,33 @@ export function createBetterCharacterSheet(): any {
           // Optimistically update the toggle UI
           toggle.classList.toggle("active");
 
-          // Special handling for concentration: delete existing effects directly
-          if (conditionId === "concentrating") {
-            const concEffects = actor.effects?.filter(
-              (eff: any) => eff.statuses?.has("concentrating")
-            ) || [];
-            if (concEffects.length > 0) {
-              for (const eff of concEffects) {
-                await eff.delete();
+          try {
+            // Special handling for concentration: delete existing effects directly
+            if (conditionId === "concentrating") {
+              const concEffects = actor.effects?.filter(
+                (eff: any) => eff.statuses?.has("concentrating")
+              ) || [];
+              if (concEffects.length > 0) {
+                for (const eff of concEffects) {
+                  await eff.delete();
+                }
+                return;
               }
-              return;
             }
-          }
 
-          // Standard toggle via token or actor
-          const token = actor.getActiveTokens()?.[0];
-          if (token) {
-            await token.toggleStatusEffect(conditionId);
-          } else {
-            await actor.toggleStatusEffect(conditionId);
+            // Use actor.toggleStatusEffect (reliable in Foundry v12+).
+            // Prefer TokenDocument over canvas Token placeable, which may
+            // lack the method in v14.
+            const token = actor.getActiveTokens()?.[0];
+            if (token?.document?.toggleStatusEffect) {
+              await token.document.toggleStatusEffect(conditionId);
+            } else if (actor.toggleStatusEffect) {
+              await actor.toggleStatusEffect(conditionId);
+            } else {
+              console.warn("better-character-sheet | No toggleStatusEffect method found");
+            }
+          } catch (err) {
+            console.error("better-character-sheet | Error toggling condition:", err);
           }
         });
       });

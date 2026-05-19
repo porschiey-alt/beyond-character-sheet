@@ -109,15 +109,13 @@ export function buildActionFeatures(featItems: any[]): ActionFeatureVM[] {
     const useNumericDisplay = uses ? uses.max > 7 : false;
     const pips: { filled: boolean }[] = [];
     if (uses && !useNumericDisplay) {
-      const remaining = uses.max - uses.spent;
       for (let p = 0; p < uses.max; p++) {
-        pips.push({ filled: p < remaining });
+        pips.push({ filled: p < uses.spent });
       }
     }
 
     const { fullDesc, textOnly, truncated } = truncateHtml(i.system.description?.value, 80);
 
-    // Per-item label map for activation types that need a value prefix
     const labelMap: Record<string, string> = {
       minute: `${i.system.activation?.value || ""} Minutes`,
       hour: `${i.system.activation?.value || ""} Hours`,
@@ -222,9 +220,8 @@ export function buildFeatureItem(i: any): FeatureItemVM {
   const useNumericDisplay = uses ? uses.max > 7 : false;
   const pips: { filled: boolean }[] = [];
   if (uses && !useNumericDisplay) {
-    const remaining = uses.max - uses.spent;
     for (let p = 0; p < uses.max; p++) {
-      pips.push({ filled: p < remaining });
+      pips.push({ filled: p < uses.spent });
     }
   }
   const { fullDesc, textOnly, truncated } = truncateHtml(i.system.description?.value, 80);
