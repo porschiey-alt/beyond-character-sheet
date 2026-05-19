@@ -240,14 +240,24 @@ export function createBetterCharacterSheet(): any {
 
       // Build action features
       const featItems = actor.items.filter((i: any) => i.type === "feat");
-      // Debug: log items that have uses data so we can diagnose missing pips
+      // Resolve unresolved uses.max for items with recovery but no resolved max
+      // (e.g. Channel Divinity whose max comes from @scale.cleric.channel-divinity)
       for (const fi of featItems) {
-        if (fi.system.uses && (fi.system.uses.max || fi.system.uses.value || fi.system.uses.spent)) {
-          const maxRaw = fi.system.uses.max;
-          const maxNum = Number(maxRaw);
-          if (!Number.isFinite(maxNum) || maxNum <= 0) {
-            console.warn(`better-character-sheet | "${fi.name}" uses.max is not a resolved number:`,
-              { max: maxRaw, value: fi.system.uses.value, spent: fi.system.uses.spent, uses: fi.system.uses });
+        const uses = fi.system?.uses;
+        if (uses && uses.max === undefined && uses.recovery?.length > 0) {
+          const sourceFormula = (fi as any)._source?.system?.uses?.max;
+          if (sourceFormula && typeof sourceFormula === "string") {
+            try {
+              const rollData = fi.getRollData?.() ?? actor.getRollData?.() ?? {};
+              const replaced = (globalThis as any).Roll.replaceFormulaData(sourceFormula, rollData);
+              const resolved = (globalThis as any).Roll.safeEval(replaced);
+              if (Number.isFinite(resolved) && resolved > 0) {
+                uses.max = resolved;
+                if (!uses.value && !uses.spent) uses.value = resolved;
+              }
+            } catch {
+              // Formula couldn't be resolved — leave as-is
+            }
           }
         }
       }
