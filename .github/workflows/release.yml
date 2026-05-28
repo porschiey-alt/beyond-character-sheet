@@ -32,7 +32,7 @@ jobs:
           jq --arg v "$VERSION" \
             --arg repo "${{ github.repository }}" \
             '.manifest = "https://github.com/\($repo)/releases/latest/download/module.json" |
-             .download = "https://github.com/\($repo)/releases/download/v\($v)/better-character-sheet-v\($v).zip"' \
+             .download = "https://github.com/\($repo)/releases/download/v\($v)/beyond-character-sheet-v\($v).zip"' \
             module.json > module.tmp && mv module.tmp module.json
 
       - name: Create release ZIP
@@ -42,12 +42,12 @@ jobs:
           cp -r dist/ package/dist/
           cp -r templates/ package/templates/
           cp module.json package/
-          cd package && zip -r ../better-character-sheet-v${VERSION}.zip . && cd ..
+          cd package && zip -r ../beyond-character-sheet-v${VERSION}.zip . && cd ..
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            better-character-sheet-v*.zip
+            beyond-character-sheet-v*.zip
             package/module.json
           generate_release_notes: true

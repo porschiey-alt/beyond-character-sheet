@@ -74,7 +74,7 @@ const size = (await response.text()).length;
 If sizes don't match, Foundry needs a restart.
 
 ### 3. Symlink Fragility
-The dev symlink (`FoundryVTT/Data/modules/better-character-sheet` → source dir) breaks when:
+The dev symlink (`FoundryVTT/Data/modules/beyond-character-sheet` → source dir) breaks when:
 - The module is uninstalled/reinstalled via Foundry UI
 - Foundry updates
 Recreate with: `New-Item -ItemType SymbolicLink -Path $link -Target $source`

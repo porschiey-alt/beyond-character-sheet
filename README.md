@@ -1,4 +1,4 @@
-# Better Character Sheet
+# Beyond Character Sheet
 
 A **D&D Beyond–inspired** character sheet replacement for the [D&D 5th Edition](https://foundryvtt.com/packages/dnd5e) system in [Foundry VTT](https://foundryvtt.com/).
 
@@ -45,19 +45,19 @@ A **D&D Beyond–inspired** character sheet replacement for the [D&D 5th Edition
 1. In Foundry VTT, go to **Settings → Manage Modules → Install Module**
 2. Paste the manifest URL:
    ```
-   https://github.com/porschiey-alt/better-character-sheet/releases/latest/download/module.json
+   https://github.com/porschiey-alt/beyond-character-sheet/releases/latest/download/module.json
    ```
 3. Click **Install**
 
 ### Manual
 
-1. Download the latest `module.zip` from [Releases](https://github.com/porschiey-alt/better-character-sheet/releases)
+1. Download the latest `module.zip` from [Releases](https://github.com/porschiey-alt/beyond-character-sheet/releases)
 2. Extract to your Foundry `Data/modules/` directory
 3. Enable the module in your world's module settings
 
 ## Usage
 
-Once enabled, **Better Character Sheet** registers as the default character sheet. Open any PC actor and it will use the new sheet automatically.
+Once enabled, **Beyond Character Sheet** registers as the default character sheet. Open any PC actor and it will use the new sheet automatically.
 
 ### D&D Beyond Backdrop Images
 
@@ -93,9 +93,9 @@ src/
 ├── helpers/
 │   └── ddb-backdrop.ts        # DnD Beyond backdrop image integration
 ├── sheets/
-│   └── BetterCharacterSheet.ts # Sheet class extending dnd5e CharacterActorSheet
+│   └── BeyondCharacterSheet.ts # Sheet class extending dnd5e CharacterActorSheet
 └── styles/
-    └── better-character-sheet.scss
+    └── beyond-character-sheet.scss
 templates/
 ├── character-sheet.hbs        # Main sheet layout
 ├── parts/                     # Header, sidebar, skills, stats partials

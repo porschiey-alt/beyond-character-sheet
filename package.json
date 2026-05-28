@@ -1,5 +1,5 @@
 {
-  "name": "better-character-sheet",
+  "name": "beyond-character-sheet",
   "version": "0.3.1",
   "description": "A DnDBeyond-inspired character sheet replacement for FoundryVTT dnd5e",
   "type": "module",

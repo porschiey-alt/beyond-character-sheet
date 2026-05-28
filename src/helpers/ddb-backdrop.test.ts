@@ -5,7 +5,7 @@ describe("getDDBBackdropUrl", () => {
   it("returns the stored backdrop URL", () => {
     const actor = {
       flags: {
-        "better-character-sheet": {
+        "beyond-character-sheet": {
           backdropUrl: "https://example.com/backdrop.jpg",
         },
       },
@@ -23,14 +23,14 @@ describe("getDDBBackdropUrl", () => {
 
   it("returns null when backdropUrl is null", () => {
     const actor = {
-      flags: { "better-character-sheet": { backdropUrl: null } },
+      flags: { "beyond-character-sheet": { backdropUrl: null } },
     };
     expect(getDDBBackdropUrl(actor)).toBeNull();
   });
 
   it("returns null when backdropUrl is undefined", () => {
     const actor = {
-      flags: { "better-character-sheet": {} },
+      flags: { "beyond-character-sheet": {} },
     };
     expect(getDDBBackdropUrl(actor)).toBeNull();
   });

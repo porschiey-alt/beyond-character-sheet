@@ -32,7 +32,7 @@ When working on any FoundryVTT module code, templates, or styles in this reposit
 Foundry and dnd5e have aggressive CSS. Override order:
 1. Foundry core CSS (lowest)
 2. dnd5e system CSS (`dnd5e.css`)
-3. Module CSS (ours — `better-character-sheet.css`)
+3. Module CSS (ours — `beyond-character-sheet.css`)
 4. Inline styles (highest — sometimes needed for resize handle, etc.)
 
 Key overrides needed:
