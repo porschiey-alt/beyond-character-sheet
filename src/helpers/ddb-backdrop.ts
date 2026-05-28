@@ -2,13 +2,13 @@
  * Fetches the DnD Beyond backdrop (background) image URL for a character.
  *
  * Strategy:
- *  1. Read from our own cached flag (flags.better-character-sheet.backdropUrl)
+ *  1. Read from our own cached flag (flags.beyond-character-sheet.backdropUrl)
  *  2. On ddb-importer character import/update, hook into
  *     "ddb-importer.characterProcessDataComplete" to capture the backdrop URL
  *     from the raw DDB data and persist it in our flag — no external fetch needed.
  */
 
-const MODULE_ID = "better-character-sheet";
+const MODULE_ID = "beyond-character-sheet";
 
 /**
  * Return the stored DnD Beyond backdrop URL for the given actor, or null.
@@ -53,12 +53,12 @@ export function registerDDBBackdropHook(): void {
             [`flags.${MODULE_ID}.backdropUrl`]: url,
           });
           console.log(
-            `better-character-sheet | ${url ? "Saved" : "Cleared"} DDB backdrop for ${actor.name}`
+            `beyond-character-sheet | ${url ? "Saved" : "Cleared"} DDB backdrop for ${actor.name}`
           );
         }
       } catch (err) {
         console.warn(
-          "better-character-sheet | Failed to extract DDB backdrop from import data",
+          "beyond-character-sheet | Failed to extract DDB backdrop from import data",
           err
         );
       }

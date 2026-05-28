@@ -22,27 +22,27 @@ import {
 import type { ResolvedWeaponData } from "../helpers/data-transforms.ts";
 
 /**
- * BetterCharacterSheet — extends the dnd5e CharacterActorSheet,
+ * BeyondCharacterSheet — extends the dnd5e CharacterActorSheet,
  * inheriting all data preparation and system logic,
  * while completely replacing the rendering layer.
  *
  * This factory is called at `init` time when dnd5e globals are available.
  */
-export function createBetterCharacterSheet(): any {
+export function createBeyondCharacterSheet(): any {
   const Parent = (globalThis as any).dnd5e?.applications?.actor
     ?.CharacterActorSheet;
 
   if (!Parent) {
     throw new Error(
-      "better-character-sheet | Could not find dnd5e CharacterActorSheet. Is the dnd5e system active?"
+      "beyond-character-sheet | Could not find dnd5e CharacterActorSheet. Is the dnd5e system active?"
     );
   }
 
-  return class BetterCharacterSheet extends Parent {
+  return class BeyondCharacterSheet extends Parent {
     static DEFAULT_OPTIONS = foundry.utils.mergeObject(
       Parent.DEFAULT_OPTIONS,
       {
-        classes: ["better-character-sheet", "dnd5e", "character"],
+        classes: ["beyond-character-sheet", "dnd5e", "character"],
         position: {
           width: 1100,
           height: 780,
@@ -53,11 +53,11 @@ export function createBetterCharacterSheet(): any {
           minimizable: true,
         },
         actions: {
-          shortRest: BetterCharacterSheet.#onShortRest,
-          longRest: BetterCharacterSheet.#onLongRest,
-          heal: BetterCharacterSheet.#onHeal,
-          damage: BetterCharacterSheet.#onDamage,
-          toggleClassicSheet: BetterCharacterSheet.#onToggleClassicSheet,
+          shortRest: BeyondCharacterSheet.#onShortRest,
+          longRest: BeyondCharacterSheet.#onLongRest,
+          heal: BeyondCharacterSheet.#onHeal,
+          damage: BeyondCharacterSheet.#onDamage,
+          toggleClassicSheet: BeyondCharacterSheet.#onToggleClassicSheet,
         },
       },
       { inplace: false }
@@ -66,7 +66,7 @@ export function createBetterCharacterSheet(): any {
     static PARTS = {
       sheet: {
         template:
-          "modules/better-character-sheet/templates/character-sheet.hbs",
+          "modules/beyond-character-sheet/templates/character-sheet.hbs",
       },
     };
 
@@ -383,15 +383,15 @@ export function createBetterCharacterSheet(): any {
         attunementMax,
         attunementCount,
         backdropUrl,
-        acBaseOverride: this.document.getFlag("better-character-sheet", "acBase") ?? "",
-        acModifierOverride: this.document.getFlag("better-character-sheet", "acModifier") ?? "",
-        acFlatOverride: this.document.getFlag("better-character-sheet", "acFlat") ?? "",
+        acBaseOverride: this.document.getFlag("beyond-character-sheet", "acBase") ?? "",
+        acModifierOverride: this.document.getFlag("beyond-character-sheet", "acModifier") ?? "",
+        acFlatOverride: this.document.getFlag("beyond-character-sheet", "acFlat") ?? "",
         acBreakdown: this._buildACBreakdown(system.attributes.ac),
-        themeAccent: actor.getFlag("better-character-sheet", "themeAccent") || "#c8a85c",
-        themeBg: actor.getFlag("better-character-sheet", "themeBg") || "#12151a",
-        themeGradient: actor.getFlag("better-character-sheet", "themeGradient") || "#12151a",
-        themeGradientDir: actor.getFlag("better-character-sheet", "themeGradientDir") || "none",
-        module: "better-character-sheet",
+        themeAccent: actor.getFlag("beyond-character-sheet", "themeAccent") || "#c8a85c",
+        themeBg: actor.getFlag("beyond-character-sheet", "themeBg") || "#12151a",
+        themeGradient: actor.getFlag("beyond-character-sheet", "themeGradient") || "#12151a",
+        themeGradientDir: actor.getFlag("beyond-character-sheet", "themeGradientDir") || "none",
+        module: "beyond-character-sheet",
       };
     }
 
@@ -1512,15 +1512,15 @@ export function createBetterCharacterSheet(): any {
      */
     private _buildACBreakdown(ac: any): { parts: { label: string; value: number }[] } {
       const parts: { label: string; value: number }[] = [];
-      const flat = this.document.getFlag("better-character-sheet", "acFlat") as number | undefined;
+      const flat = this.document.getFlag("beyond-character-sheet", "acFlat") as number | undefined;
 
       if (flat != null) {
         parts.push({ label: "Flat Override", value: flat });
         return { parts };
       }
 
-      const baseOvr = this.document.getFlag("better-character-sheet", "acBase") as number | undefined;
-      const modOvr = this.document.getFlag("better-character-sheet", "acModifier") as number | undefined;
+      const baseOvr = this.document.getFlag("beyond-character-sheet", "acBase") as number | undefined;
+      const modOvr = this.document.getFlag("beyond-character-sheet", "acModifier") as number | undefined;
 
       // Base armor
       if (baseOvr != null) {
@@ -1647,9 +1647,9 @@ export function createBetterCharacterSheet(): any {
         // Single update: flags (to remember inputs) + system data (so dnd5e
         // uses the correct AC for attack resolution).
         await actor.update({
-          "flags.better-character-sheet.acBase": toFlag(baseVal),
-          "flags.better-character-sheet.acModifier": toFlag(modVal),
-          "flags.better-character-sheet.acFlat": toFlag(flatVal),
+          "flags.beyond-character-sheet.acBase": toFlag(baseVal),
+          "flags.beyond-character-sheet.acModifier": toFlag(modVal),
+          "flags.beyond-character-sheet.acFlat": toFlag(flatVal),
           ...this._buildACSystemUpdates(baseVal, modVal, flatVal),
         });
 
@@ -1795,10 +1795,10 @@ export function createBetterCharacterSheet(): any {
             } else if (actor.toggleStatusEffect) {
               await actor.toggleStatusEffect(conditionId);
             } else {
-              console.warn("better-character-sheet | No toggleStatusEffect method found");
+              console.warn("beyond-character-sheet | No toggleStatusEffect method found");
             }
           } catch (err) {
-            console.error("better-character-sheet | Error toggling condition:", err);
+            console.error("beyond-character-sheet | Error toggling condition:", err);
           }
         });
       });
@@ -1830,13 +1830,13 @@ export function createBetterCharacterSheet(): any {
 
       // Apply saved theme on render
       const savedAccent =
-        actor.getFlag("better-character-sheet", "themeAccent") as string;
+        actor.getFlag("beyond-character-sheet", "themeAccent") as string;
       const savedBg =
-        actor.getFlag("better-character-sheet", "themeBg") as string;
+        actor.getFlag("beyond-character-sheet", "themeBg") as string;
       const savedGradient =
-        actor.getFlag("better-character-sheet", "themeGradient") as string;
+        actor.getFlag("beyond-character-sheet", "themeGradient") as string;
       const savedGradientDir =
-        actor.getFlag("better-character-sheet", "themeGradientDir") as string;
+        actor.getFlag("beyond-character-sheet", "themeGradientDir") as string;
       if (savedAccent) this._applyAccentColor(savedAccent);
       if (savedBg) this._applyBgColor(savedBg);
       if (savedGradient && savedGradientDir && savedGradientDir !== "none") {
@@ -1878,7 +1878,7 @@ export function createBetterCharacterSheet(): any {
               gradientColor: "themeGradient",
             };
             const flag = flagMap[key || ""];
-            if (flag) actor.setFlag("better-character-sheet", flag, el.value);
+            if (flag) actor.setFlag("beyond-character-sheet", flag, el.value);
           });
         });
 
@@ -1889,7 +1889,7 @@ export function createBetterCharacterSheet(): any {
           sel.addEventListener("change", (e: Event) => {
             const el = e.target as HTMLSelectElement;
             this._applyGradientFromDOM();
-            actor.setFlag("better-character-sheet", "themeGradientDir", el.value);
+            actor.setFlag("beyond-character-sheet", "themeGradientDir", el.value);
           });
         });
 
@@ -1897,10 +1897,10 @@ export function createBetterCharacterSheet(): any {
       this.element
         .querySelector(".bcs-theme-reset")
         ?.addEventListener("click", async () => {
-          await actor.unsetFlag("better-character-sheet", "themeAccent");
-          await actor.unsetFlag("better-character-sheet", "themeBg");
-          await actor.unsetFlag("better-character-sheet", "themeGradient");
-          await actor.unsetFlag("better-character-sheet", "themeGradientDir");
+          await actor.unsetFlag("beyond-character-sheet", "themeAccent");
+          await actor.unsetFlag("beyond-character-sheet", "themeBg");
+          await actor.unsetFlag("beyond-character-sheet", "themeGradient");
+          await actor.unsetFlag("beyond-character-sheet", "themeGradientDir");
           this.element.removeAttribute("style");
           this.render();
         });

@@ -15,7 +15,7 @@ await p.evaluate(()=>{document.querySelectorAll("#notifications .notification").
 
 // Test: verify click handlers are wired
 const tests = await p.evaluate(() => {
-  const sheet = document.querySelector(".better-character-sheet");
+  const sheet = document.querySelector(".beyond-character-sheet");
   if (!sheet) return { error: "no sheet" };
   
   const results = {};

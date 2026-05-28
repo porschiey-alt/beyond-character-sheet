@@ -1,31 +1,31 @@
 {
-  "id": "better-character-sheet",
-  "title": "Better Character Sheet",
+  "id": "beyond-character-sheet",
+  "title": "Beyond Character Sheet",
   "description": "A DnDBeyond-inspired character sheet replacement for the D&amp;D 5th Edition system in FoundryVTT.",
   "version": "0.3.1",
   "license": "MIT",
-  "readme": "https://github.com/porschiey-alt/better-character-sheet/blob/master/README.md",
-  "bugs": "https://github.com/porschiey-alt/better-character-sheet/issues",
-  "changelog": "https://github.com/porschiey-alt/better-character-sheet/releases",
+  "readme": "https://github.com/porschiey-alt/beyond-character-sheet/blob/master/README.md",
+  "bugs": "https://github.com/porschiey-alt/beyond-character-sheet/issues",
+  "changelog": "https://github.com/porschiey-alt/beyond-character-sheet/releases",
   "media": [
     {
       "type": "cover",
-      "url": "https://raw.githubusercontent.com/porschiey-alt/better-character-sheet/master/docs/exampleCleric.png",
-      "caption": "Better Character Sheet — DnDBeyond-inspired dark theme"
+      "url": "https://raw.githubusercontent.com/porschiey-alt/beyond-character-sheet/master/docs/exampleCleric.png",
+      "caption": "Beyond Character Sheet — DnDBeyond-inspired dark theme"
     },
     {
       "type": "screenshot",
-      "url": "https://raw.githubusercontent.com/porschiey-alt/better-character-sheet/master/docs/exampleDruidSpells.png",
+      "url": "https://raw.githubusercontent.com/porschiey-alt/beyond-character-sheet/master/docs/exampleDruidSpells.png",
       "caption": "Spell management with prepared spell tracking"
     },
     {
       "type": "screenshot",
-      "url": "https://raw.githubusercontent.com/porschiey-alt/better-character-sheet/master/docs/customTheme.png",
+      "url": "https://raw.githubusercontent.com/porschiey-alt/beyond-character-sheet/master/docs/customTheme.png",
       "caption": "Per-character custom accent color theming"
     },
     {
       "type": "screenshot",
-      "url": "https://raw.githubusercontent.com/porschiey-alt/better-character-sheet/master/docs/featureFullExplanation.png",
+      "url": "https://raw.githubusercontent.com/porschiey-alt/beyond-character-sheet/master/docs/featureFullExplanation.png",
       "caption": "Feature details and limited use tracking"
     }
   ],
@@ -63,11 +63,11 @@
   ],
   "styles": [
     {
-      "src": "dist/better-character-sheet.css"
+      "src": "dist/beyond-character-sheet.css"
     }
   ],
-  "url": "https://github.com/porschiey-alt/better-character-sheet",
-  "manifest": "https://github.com/porschiey-alt/better-character-sheet/releases/latest/download/module.json",
-  "download": "https://github.com/porschiey-alt/better-character-sheet/releases/download/v0.1.0/better-character-sheet-v0.1.0.zip",
+  "url": "https://github.com/porschiey-alt/beyond-character-sheet",
+  "manifest": "https://github.com/porschiey-alt/beyond-character-sheet/releases/latest/download/module.json",
+  "download": "https://github.com/porschiey-alt/beyond-character-sheet/releases/download/v0.1.0/beyond-character-sheet-v0.1.0.zip",
   "flags": {}
 }

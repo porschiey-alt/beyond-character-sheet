@@ -1,13 +1,13 @@
-import { createBetterCharacterSheet } from "./sheets/BetterCharacterSheet.ts";
+import { createBeyondCharacterSheet } from "./sheets/BeyondCharacterSheet.ts";
 import { registerDDBBackdropHook } from "./helpers/ddb-backdrop.ts";
 
-const MODULE_ID = "better-character-sheet";
+const MODULE_ID = "beyond-character-sheet";
 const TEMPLATES_PATH = `modules/${MODULE_ID}/templates`; // relative to Data/modules
 
 // Register the sheet when Foundry initializes.
 // At `init` time, dnd5e globals are available so we can safely extend its classes.
 Hooks.once("init", () => {
-  const SheetClass = createBetterCharacterSheet();
+  const SheetClass = createBeyondCharacterSheet();
 
   const DocumentSheetConfig =
     foundry.applications.apps.DocumentSheetConfig;
@@ -15,7 +15,7 @@ Hooks.once("init", () => {
   DocumentSheetConfig.registerSheet(Actor, MODULE_ID, SheetClass, {
     types: ["character"],
     makeDefault: true,
-    label: "Better Character Sheet",
+    label: "Beyond Character Sheet",
   });
 
   // Pre-load partial templates
@@ -41,7 +41,7 @@ Hooks.once("init", () => {
   // so users can switch back from classic view
   Hooks.on("getHeaderControlsCharacterActorSheet", (config: any, controls: any[]) => {
     if (!config.document?.isOwner) return;
-    if (config.constructor.name === "BetterCharacterSheet") return;
+    if (config.constructor.name === "BeyondCharacterSheet") return;
     controls.unshift({
       icon: "fas fa-exchange-alt",
       label: "Better Sheet",
@@ -51,10 +51,10 @@ Hooks.once("init", () => {
     config.options.actions["switchToBetterSheet"] = function (this: any) {
       const actor = this.document;
       this.close();
-      actor.setFlag("core", "sheetClass", `${MODULE_ID}.BetterCharacterSheet`);
+      actor.setFlag("core", "sheetClass", `${MODULE_ID}.BeyondCharacterSheet`);
       setTimeout(() => actor.sheet.render(true), 100);
     };
   });
 
-  console.log("better-character-sheet | Sheet registered");
+  console.log("beyond-character-sheet | Sheet registered");
 });

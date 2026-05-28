@@ -25,9 +25,9 @@ const buildOptions = {
 
 // Also build the SCSS separately so module.json can reference the CSS file directly
 const cssOptions = {
-  entryPoints: ["src/styles/better-character-sheet.scss"],
+  entryPoints: ["src/styles/beyond-character-sheet.scss"],
   bundle: true,
-  outfile: "dist/better-character-sheet.css",
+  outfile: "dist/beyond-character-sheet.css",
   sourcemap: true,
   minify: !isWatch,
   plugins: [sassPlugin({ type: "css" })],

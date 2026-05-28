@@ -1,4 +1,4 @@
-# Better Character Sheet — FoundryVTT Module Plan
+# Beyond Character Sheet — FoundryVTT Module Plan
 
 ## Problem
 The default dnd5e character sheet in FoundryVTT is hard to navigate, unintuitive, and causes slowdown during play. We're building a replacement module that mirrors the DnDBeyond character sheet layout and UX.
@@ -7,7 +7,7 @@ The default dnd5e character sheet in FoundryVTT is hard to navigate, unintuitive
 - **FoundryVTT**: v14 (API v2 — ApplicationV2 / HandlebarsApplicationMixin)
 - **dnd5e system**: v5.3.2
 - **Tech stack**: TypeScript + SCSS + esbuild
-- **Module ID**: `better-character-sheet`
+- **Module ID**: `beyond-character-sheet`
 
 ## Reference
 - DnDBeyond layout screenshot: `docs/charSheetExample.png`
@@ -18,7 +18,7 @@ The default dnd5e character sheet in FoundryVTT is hard to navigate, unintuitive
 
 ### ✅ Phase 1: Module Scaffolding — COMPLETE
 - Module config (`module.json`), build toolchain (esbuild + TS + SCSS), `.gitignore`
-- Sheet class (`BetterCharacterSheet`) extending dnd5e's `CharacterActorSheet`
+- Sheet class (`BeyondCharacterSheet`) extending dnd5e's `CharacterActorSheet`
 - Factory pattern to resolve parent class at `init` time
 - Registered via `DocumentSheetConfig.registerSheet()` as default character sheet
 - ddb-importer compatibility (v1-compat render hook, `input[name=name]` anchor)
@@ -64,9 +64,9 @@ The default dnd5e character sheet in FoundryVTT is hard to navigate, unintuitive
 src/
   module.ts              — Entry point: register sheet, preload partials
   sheets/
-    BetterCharacterSheet.ts  — Sheet class (factory pattern, extends CharacterActorSheet)
+    BeyondCharacterSheet.ts  — Sheet class (factory pattern, extends CharacterActorSheet)
   styles/
-    better-character-sheet.scss  — Full dark theme stylesheet
+    beyond-character-sheet.scss  — Full dark theme stylesheet
 templates/
   character-sheet.hbs        — Root layout (includes partials)
   parts/
@@ -91,6 +91,6 @@ test/
 
 ## Notes
 - `hotReload` is enabled in Foundry config
-- Module symlink: `FoundryVTT\Data\modules\better-character-sheet` → `C:\source\better-character-sheet`
+- Module symlink: `FoundryVTT\Data\modules\beyond-character-sheet` → `C:\source\beyond-character-sheet`
 - Browser "Disable cache" in DevTools is recommended during development
 
